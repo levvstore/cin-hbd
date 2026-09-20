@@ -575,6 +575,10 @@ nextBtn.addEventListener('click', handleNext);
 let currentChapterIndex = 0; // 0 = Bab 1, 1 = Bab 2
 
 function openComicPdf() {
+    // Simpan jejak bahwa user sudah sampai komik
+    localStorage.setItem('comicUnlocked', 'true');
+    document.getElementById('debugTestComicBtn').style.display = 'block';
+
     const gameContainer = document.getElementById('gameContainer');
     const pdfContainer = document.getElementById('pdfContainer');
     
@@ -790,5 +794,10 @@ function startGameCinematic() {
 
 // Mulai preloading saat window dimuat
 window.onload = () => {
+    // Cek apakah user pernah membuka komik sebelumnya
+    if (localStorage.getItem('comicUnlocked') === 'true') {
+        document.getElementById('debugTestComicBtn').style.display = 'block';
+    }
+    
     preloadAssets();
 };
