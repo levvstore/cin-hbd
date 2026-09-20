@@ -415,14 +415,14 @@ function showNode(nodeId) {
     }
     
     // Reset efek sebelumnya
-    const dialogBox = document.querySelector('.dialog-box');
-    dialogBox.classList.remove('shake-animation');
+    const gameContainer = document.getElementById('gameContainer');
+    gameContainer.classList.remove('shake-animation');
     
     // Terapkan efek jika ada
     if (node.effect === "shake") {
         // Force reflow
-        void dialogBox.offsetWidth;
-        dialogBox.classList.add('shake-animation');
+        void gameContainer.offsetWidth;
+        gameContainer.classList.add('shake-animation');
     } else if (node.effect === "confetti") {
         playConfettiSound();
         
