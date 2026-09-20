@@ -1,0 +1,6 @@
+node_modules/
+package-lock.json
+package.json
+convert_webp.js
+generate_json.js
+revert.js
