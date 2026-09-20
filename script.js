@@ -311,6 +311,7 @@ const story = {
         speaker: "cile",
         text: "heh! ngawur aja. seaneh apapun nanti, itu tetep hasil kerja keras orang yang paling sayang sama kamu! awas aja ya kalau diketawain jahat, aku cubit dari sini lho!",
         expression: "angry",
+        effect: "shake",
         nextId: "countdown"
     },
     "countdown": {
