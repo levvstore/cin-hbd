@@ -516,12 +516,203 @@ function transitionToPDF() {
             dialogUi.style.pointerEvents = 'none';
         }
         
-        // 4. Tunggu 1 detik lagi, baru transisi masuk ke halaman komik (PDF)
+        // 4. Transisi masuk ke BOOK INTRO
         setTimeout(() => {
-            openComicPdf();
+            showBookIntro();
         }, 1200);
         
     }, 800);
+}
+
+// =========================================
+// NEW BOOK INTERACTION LOGIC
+// =========================================
+let bookAnimationSession = 0;
+
+function resetBookExperience() {
+    bookAnimationSession++; // Invalidate pending animations
+    
+    const bookScene = document.getElementById('bookScene');
+    const physicalBook = document.getElementById('physicalBook');
+    const bookPosition = document.getElementById('bookPosition');
+    const bookCamera = document.getElementById('bookCamera');
+    const bookFrontCover = document.getElementById('bookFrontCover');
+    const deskEnv = document.getElementById('deskEnv');
+    const interiorPage = document.getElementById('interiorPage');
+    const bookInstruction = document.getElementById('bookInstruction');
+    const pagePortal = document.getElementById('pagePortal');
+    
+    // Reset Classes and inline styles
+    if (bookScene) {
+        bookScene.classList.add('hidden');
+        bookScene.style.opacity = '';
+    }
+    
+    if (bookPosition) {
+        bookPosition.classList.remove('align-center', 'open-align');
+        bookPosition.style.transform = '';
+        bookPosition.style.transition = '';
+    }
+    
+    if (physicalBook) {
+        physicalBook.classList.remove('focused');
+        physicalBook.style.transform = '';
+        physicalBook.style.boxShadow = '';
+        physicalBook.style.pointerEvents = 'auto';
+    }
+    
+    if (deskEnv) deskEnv.classList.remove('darken');
+    
+    if (bookFrontCover) {
+        bookFrontCover.classList.remove('open');
+        bookFrontCover.style.transform = '';
+    }
+    
+    if (interiorPage) {
+        interiorPage.classList.remove('brighten');
+        interiorPage.style.filter = '';
+    }
+    
+    if (bookCamera) {
+        bookCamera.classList.remove('push-back');
+        bookCamera.style.transform = '';
+        bookCamera.style.transition = '';
+    }
+    
+    // Reset Portal
+    if (pagePortal) {
+        pagePortal.classList.add('hidden');
+        pagePortal.classList.remove('expanding');
+        pagePortal.style.cssText = ''; 
+    }
+    
+    if (bookInstruction) bookInstruction.style.display = 'block';
+    isBookOpened = false;
+    
+    // Force reflow so DOM instantly commits these styles
+    if (bookScene) void bookScene.offsetWidth;
+}
+
+function showBookIntro() {
+    resetBookExperience();
+    
+    const gameContainer = document.getElementById('gameContainer');
+    const bgContainer = document.querySelector('.background-container');
+    const bookIntroScreen = document.getElementById('bookIntroScreen');
+    
+    // Hide visual novel
+    gameContainer.classList.add('hidden');
+    if (bgContainer) bgContainer.classList.add('hidden');
+    
+    // Show Intro text
+    bookIntroScreen.classList.remove('hidden');
+    bookIntroScreen.style.opacity = 1;
+    
+    const session = bookAnimationSession;
+    setTimeout(() => {
+        if (session !== bookAnimationSession) return;
+        bookIntroScreen.classList.add('hidden');
+        showBookScene();
+    }, 4000);
+}
+
+let isBookOpened = false;
+
+function showBookScene() {
+    const session = bookAnimationSession;
+    
+    const bookScene = document.getElementById('bookScene');
+    bookScene.classList.remove('hidden');
+    bookScene.style.opacity = 1;
+    
+    const physicalBook = document.getElementById('physicalBook');
+    const bookPosition = document.getElementById('bookPosition');
+    const bookCamera = document.getElementById('bookCamera');
+    const bookFrontCover = document.getElementById('bookFrontCover');
+    const deskEnv = document.getElementById('deskEnv');
+    const interiorPage = document.getElementById('interiorPage');
+    const bookInstruction = document.getElementById('bookInstruction');
+    const pagePortal = document.getElementById('pagePortal');
+    
+    const clickHandler = function() {
+        if (isBookOpened || session !== bookAnimationSession) return;
+        isBookOpened = true;
+        
+        if (bookInstruction) bookInstruction.style.display = 'none';
+        
+        // 0.0s - 0.8s: BOOK FOCUS
+        bookPosition.classList.add('align-center');
+        physicalBook.classList.add('focused');
+        deskEnv.classList.add('darken');
+        
+        // 0.8s - 1.3s: BOOK ALIGN
+        setTimeout(() => {
+            if (session !== bookAnimationSession) return;
+            bookPosition.classList.remove('align-center');
+            bookPosition.classList.add('open-align');
+            
+            // 1.3s - 2.5s: OPEN FRONT COVER
+            setTimeout(() => {
+                if (session !== bookAnimationSession) return;
+                bookFrontCover.classList.add('open');
+                
+                // 2.5s - 3.1s: Hold open state
+                setTimeout(() => {
+                    if (session !== bookAnimationSession) return;
+                    
+                    // 3.1s: "ENTER THE BOOK" EFFECT
+                    bookCamera.classList.add('push-back');
+                    interiorPage.classList.add('brighten');
+                    
+                    // Extract exact rect of the interior page
+                    if (pagePortal) {
+                        const rect = interiorPage.getBoundingClientRect();
+                        pagePortal.style.top = rect.top + 'px';
+                        pagePortal.style.left = rect.left + 'px';
+                        pagePortal.style.width = rect.width + 'px';
+                        pagePortal.style.height = rect.height + 'px';
+                        
+                        // Show it perfectly over the actual page
+                        pagePortal.classList.remove('hidden');
+                        
+                        // Force reflow
+                        void pagePortal.offsetWidth;
+                        
+                        // Expand to viewport
+                        pagePortal.classList.add('expanding');
+                        deskEnv.classList.add('darken');
+                    }
+                    
+                    // 4.3s: Swap to real comic reader
+                    setTimeout(() => {
+                        if (session !== bookAnimationSession) return;
+                        
+                        // Ensure we always start at Title Page
+                        enterComicReader({ start: "title", source: "book" });
+                        
+                        // Fade portal out over reader
+                        setTimeout(() => {
+                            if (session !== bookAnimationSession) return;
+                            if (pagePortal) pagePortal.style.opacity = 0;
+                            setTimeout(() => {
+                                if (session !== bookAnimationSession) return;
+                                if (pagePortal) pagePortal.classList.add('hidden');
+                                bookScene.classList.add('hidden');
+                                bookScene.style.opacity = 0;
+                            }, 500);
+                        }, 150);
+                        
+                    }, 1200); // Wait for portal expansion
+                    
+                }, 600); // Hold time
+                
+            }, 500); // Align time
+            
+        }, 800); // Focus time
+        
+    };
+    
+    physicalBook.addEventListener('click', clickHandler, { once: true });
 }
 
 // Fungsi untuk memunculkan pesan (Custom UI)
@@ -553,18 +744,28 @@ document.getElementById('btnPrevChapter').addEventListener('click', () => {
 });
 
 document.getElementById('btnNextChapter').addEventListener('click', () => {
-    // Karena baru ada 2 bab (index 0 dan 1)
     if (currentChapterIndex < comicChapters.length - 1) {
         currentChapterIndex++;
         renderComic(currentChapterIndex);
     } else {
-        showToast("Chapter selanjutnya belum tersedia.");
+        closeBookSequence();
     }
 });
 
-// Tombol Debug untuk Test Komik Langsung
+// Tombol Debug untuk Test Komik Langsung (Skip ke Komik)
 document.getElementById('debugTestComicBtn').addEventListener('click', () => {
-    openComicPdf();
+    // Hide game UI completely
+    const gameContainer = document.getElementById('gameContainer');
+    const bgContainer = document.querySelector('.background-container');
+    if (gameContainer) gameContainer.classList.add('hidden');
+    if (bgContainer) bgContainer.classList.add('hidden');
+    
+    // Hide text intro just in case
+    const bookIntroScreen = document.getElementById('bookIntroScreen');
+    if (bookIntroScreen) bookIntroScreen.classList.add('hidden');
+
+    resetBookExperience();
+    showBookScene();
 });
 
 // Event Listeners
@@ -575,21 +776,36 @@ nextBtn.addEventListener('click', handleNext);
 // =========================================
 let currentChapterIndex = 0; // 0 = Bab 1, 1 = Bab 2
 
-function openComicPdf() {
-    // Simpan jejak bahwa user sudah sampai komik
+function enterComicReader(config) {
     localStorage.setItem('comicUnlocked', 'true');
     document.getElementById('debugTestComicBtn').style.display = 'block';
 
     const gameContainer = document.getElementById('gameContainer');
     const pdfContainer = document.getElementById('pdfContainer');
+    const bgContainer = document.querySelector('.background-container');
+    const comicNavbar = document.getElementById('comicNavbar');
+    const comicBottombar = document.getElementById('comicBottombar');
     
     // Sembunyikan game UI
     gameContainer.classList.add('hidden');
     gameContainer.style.opacity = 0;
+    if (bgContainer) bgContainer.classList.add('hidden');
     
-    // Tampilkan Manga Reader
+    // Normalize reader container (Fix stale state leaks)
+    pdfContainer.style.transform = 'none';
+    pdfContainer.style.opacity = 1;
     pdfContainer.classList.remove('hidden');
     pdfContainer.classList.add('fade-in');
+    
+    // Reset nav bars
+    if (comicNavbar) comicNavbar.classList.remove('hidden-nav');
+    if (comicBottombar) comicBottombar.classList.remove('hidden-nav');
+    
+    // Find Title Page strictly by Title (do not trust index 0 blindly)
+    if (config && config.start === "title") {
+        let titleIdx = typeof comicChapters !== 'undefined' ? comicChapters.findIndex(c => c.title.toLowerCase().includes("title page") || c.title.toLowerCase().includes("sebelum aku")) : 0;
+        currentChapterIndex = titleIdx !== -1 ? titleIdx : 0;
+    }
     
     // Mulai render komik gambar
     renderComic(currentChapterIndex);
@@ -628,7 +844,8 @@ function renderComic(chapterIndex) {
     // Loop dan masukkan setiap gambar
     chapterInfo.images.forEach(fileName => {
         const img = document.createElement('img');
-        img.src = `komik/${chapterInfo.folder}/${fileName}`;
+        const folderPath = chapterInfo.folder ? `${chapterInfo.folder}/` : '';
+        img.src = encodeURI(`komik/${folderPath}${fileName}`);
         img.className = 'comic-page';
         img.loading = 'lazy'; // Ajaib: hanya di-download saat terlihat di layar
         
@@ -680,10 +897,14 @@ function setupComicScroll() {
 document.getElementById('comicBackBtn').addEventListener('click', () => {
     const gameContainer = document.getElementById('gameContainer');
     const pdfContainer = document.getElementById('pdfContainer');
+    const bgContainer = document.querySelector('.background-container');
     
     // Kembalikan game UI (Progress teks tidak akan hilang karena elemen hanya di-hide)
     gameContainer.classList.remove('hidden');
     gameContainer.style.opacity = 1;
+    if (bgContainer) {
+        bgContainer.classList.remove('hidden');
+    }
     
     // Sembunyikan Manga Reader
     pdfContainer.classList.add('hidden');
@@ -802,3 +1023,151 @@ window.onload = () => {
     
     preloadAssets();
 };
+
+// =========================================
+// OUTRO AND GALLERY LOGIC
+// =========================================
+function closeBookSequence() {
+    const session = ++bookAnimationSession; 
+    
+    const pdfContainer = document.getElementById('pdfContainer');
+    const bookScene = document.getElementById('bookScene');
+    const physicalBook = document.getElementById('physicalBook');
+    const bookPosition = document.getElementById('bookPosition');
+    const bookCamera = document.getElementById('bookCamera');
+    const bookFrontCover = document.getElementById('bookFrontCover');
+    
+    // Hide comic reader
+    pdfContainer.classList.add('hidden');
+    pdfContainer.classList.remove('fade-in');
+    
+    // Show the opened book again
+    bookScene.classList.remove('hidden');
+    bookScene.style.opacity = 1;
+    
+    // Reset camera zoom for closing
+    bookCamera.classList.remove('push-back');
+    bookCamera.style.transition = 'none'; 
+    bookCamera.classList.remove('zoom-in'); 
+    
+    // Close the book
+    setTimeout(() => {
+        if (session !== bookAnimationSession) return;
+        bookCamera.style.transition = '';
+        bookFrontCover.classList.remove('open');
+        
+        // Move book back to desk
+        setTimeout(() => {
+            if (session !== bookAnimationSession) return;
+            bookPosition.classList.remove('open-align');
+            physicalBook.classList.remove('focused');
+            
+            // Fade scene to black
+            setTimeout(() => {
+                if (session !== bookAnimationSession) return;
+                bookScene.classList.add('hidden'); 
+                
+                // Wait to show Process Intro
+                setTimeout(() => {
+                    if (session !== bookAnimationSession) return;
+                    showProcessIntro();
+                }, 1500);
+            }, 1000);
+            
+        }, 1200);
+    }, 100);
+}
+
+const sketchImages = [
+    "SKETCH_PROGRESS_01.webp",
+    "SKETCH_PROGRESS_02.webp",
+    "SKETCH_PROGRESS_03_CILE_STUDY.webp",
+    "SKETCH_PROGRESS_04_FAILED_DRAFT.webp",
+    "SKETCH_PROGRESS_05_PANEL_LAYOUT.webp",
+    "SKETCH_PROGRESS_06_CILE_MALE_POSE_STUDY.webp",
+    "SKETCH_PROGRESS_07_SKETCH_TO_FINAL.webp"
+];
+let currentSketchIndex = 0;
+
+function showProcessIntro() {
+    const processIntroScreen = document.getElementById('processIntroScreen');
+    processIntroScreen.classList.remove('hidden');
+    processIntroScreen.style.opacity = 1;
+    
+    setTimeout(() => {
+        processIntroScreen.classList.add('hidden');
+        showProcessGallery();
+    }, 4000);
+}
+
+function showProcessGallery() {
+    const gallery = document.getElementById('processGallery');
+    gallery.classList.remove('hidden');
+    gallery.style.opacity = 1;
+    
+    renderSketch(currentSketchIndex);
+}
+
+function renderSketch(index) {
+    const container = document.getElementById('galleryContainer');
+    container.innerHTML = ''; // clear
+    
+    const img = document.createElement('img');
+    img.src = `komik/${sketchImages[index]}`;
+    img.className = 'sketch-paper active';
+    // Random slight rotation for paper effect
+    img.style.setProperty('--rot', (Math.random() * 4 - 2).toFixed(2));
+    
+    container.appendChild(img);
+}
+
+document.getElementById('galleryPrev').addEventListener('click', () => {
+    if (currentSketchIndex > 0) {
+        currentSketchIndex--;
+        renderSketch(currentSketchIndex);
+    }
+});
+
+document.getElementById('galleryNext').addEventListener('click', () => {
+    if (currentSketchIndex < sketchImages.length - 1) {
+        currentSketchIndex++;
+        renderSketch(currentSketchIndex);
+    } else {
+        // End of gallery
+        showFinalScreen();
+    }
+});
+
+// Mobile swipe logic for gallery
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.getElementById('processGallery').addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+}, {passive: true});
+
+document.getElementById('processGallery').addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+}, {passive: true});
+
+function handleSwipe() {
+    if (touchEndX < touchStartX - 50) {
+        // Swiped left (next)
+        document.getElementById('galleryNext').click();
+    }
+    if (touchEndX > touchStartX + 50) {
+        // Swiped right (prev)
+        document.getElementById('galleryPrev').click();
+    }
+}
+
+function showFinalScreen() {
+    const gallery = document.getElementById('processGallery');
+    gallery.classList.add('hidden');
+    
+    setTimeout(() => {
+        const finalScreen = document.getElementById('finalScreen');
+        finalScreen.classList.remove('hidden');
+    }, 1000);
+}

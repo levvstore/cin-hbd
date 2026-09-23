@@ -824,3 +824,392 @@ html, body {
     visibility: visible;
     transform: translateX(-50%) translateY(0);
 }
+
+/* =========================================
+   INTERACTIVE BOOK SCENE (3D CSS)
+========================================= */
+.book-scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #0d0d0d;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1500px;
+    transition: opacity 1.5s ease;
+}
+
+.desk-environment {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, #26211c 0%, #0a0807 80%);
+    pointer-events: none;
+    transition: background 0.8s ease;
+}
+
+.desk-environment.darken {
+    background: radial-gradient(circle at center, #0f0d0b 0%, #000000 80%);
+}
+
+.instruction-text {
+    position: absolute;
+    bottom: 15%;
+    font-family: 'Outfit', sans-serif;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 1rem;
+    letter-spacing: 2px;
+    animation: fadeInOut 3s infinite;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Base camera: handles the final zoom into the book */
+.book-camera {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1500px;
+    transform-style: preserve-3d;
+    transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.book-camera.push-back {
+    /* Move back slightly while portal expands */
+    transform: scale(0.96);
+}
+
+/* Desk position: handles desk angle */
+.book-position {
+    position: relative;
+    transform-style: preserve-3d;
+    /* initial desk angle */
+    transform: rotateX(56deg) rotateZ(-5deg);
+    transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.book-position.align-center {
+    /* Flat against screen, focus */
+    transform: rotateX(10deg) rotateZ(0deg) scale(1.1);
+}
+
+.book-position.open-align {
+    /* Slightly adjusted while opening */
+    transform: rotateX(5deg) rotateZ(0deg) scale(1.3) translateX(15%);
+}
+
+/* The actual book dimensions */
+.book {
+    position: relative;
+    width: clamp(180px, 52vw, 360px);
+    aspect-ratio: 0.7;
+    transform-style: preserve-3d;
+    box-shadow: -20px 20px 30px rgba(0,0,0,0.8);
+    transition: box-shadow 0.8s ease;
+    cursor: pointer;
+}
+
+.book.focused {
+    box-shadow: 0 40px 60px rgba(0,0,0,0.9);
+}
+
+/* Shared structural properties */
+.front-cover, .back-cover, .page-block, .interior-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px 8px 8px 2px;
+}
+
+.front-cover {
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+    /* Default closed, pushed out slightly */
+    transform: translateZ(4px);
+}
+
+.front-cover.open {
+    /* Left hinge open */
+    transform: translateZ(4px) rotateY(-170deg);
+}
+
+/* Outer surface of front cover */
+.front-cover-outer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    transform: rotateY(0deg);
+    border-radius: inherit;
+    overflow: hidden;
+}
+
+/* Inner surface of front cover */
+.front-cover-inner {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+    background: #e6e6e6;
+    border-radius: 8px 2px 2px 8px;
+    box-shadow: inset 10px 0 20px rgba(0,0,0,0.2);
+}
+
+.front-cover-outer img, .back-cover img, .interior-page img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* The Right Page (First Interior page) */
+.interior-page {
+    transform: translateZ(3px); /* Right under cover */
+    overflow: hidden;
+    background: #f4f4f4;
+    transition: filter 0.8s ease;
+}
+
+.interior-page.brighten {
+    filter: brightness(1.1) contrast(1.05);
+}
+
+/* Page Block (Thickness) */
+.page-block {
+    transform: translateZ(-8px);
+    background: #f4f4f4;
+    box-shadow: inset 4px 0 10px rgba(0,0,0,0.1);
+    background-image: repeating-linear-gradient(to right, transparent, transparent 1px, rgba(0,0,0,0.05) 1px, rgba(0,0,0,0.05) 2px);
+    width: calc(100% - 4px);
+    left: 2px;
+    height: 98%;
+    top: 1%;
+}
+
+/* Back Cover */
+.back-cover {
+    transform: translateZ(-15px); /* Thick book */
+    background: #111;
+    overflow: hidden;
+}
+
+/* Spine */
+.book::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 19px; /* Thickness from Z=-15 to Z=4 */
+    height: 100%;
+    background: #1a1a1a;
+    transform-origin: left center;
+    transform: rotateY(-90deg);
+}
+
+/* =========================================
+   PAGE PORTAL TRANSITION
+========================================= */
+.page-portal {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    /* Positioned dynamically via JS */
+    transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center center;
+    border-radius: 2px 8px 8px 2px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.page-portal.expanding {
+    /* JS sets top/left/width/height to viewport size and resets transform */
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    transform: none !important;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.page-portal-content {
+    width: 100%;
+    height: 100%;
+}
+
+.page-portal-content img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* =========================================
+   INTRO / OUTRO TEXT SCREENS
+========================================= */
+.book-intro-text {
+    font-family: 'Outfit', sans-serif;
+    color: white;
+    font-weight: 300;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    letter-spacing: 2px;
+    text-align: center;
+    opacity: 0;
+    animation: fadeInOutText 4s forwards;
+}
+
+@keyframes fadeInOutText {
+    0% { opacity: 0; transform: translateY(10px); }
+    20% { opacity: 1; transform: translateY(0); }
+    80% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* =========================================
+   PROCESS GALLERY
+========================================= */
+.process-gallery {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #0f0f11;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 1.5s ease;
+}
+
+.gallery-container {
+    position: relative;
+    width: 100%;
+    height: 80%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.sketch-paper {
+    position: absolute;
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    background: #fff;
+    padding: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border-radius: 2px;
+    opacity: 0;
+    transform: scale(0.95) rotate(0deg);
+    transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    pointer-events: none;
+}
+
+.sketch-paper.active {
+    opacity: 1;
+    transform: scale(1) rotate(calc(var(--rot, 0) * 1deg));
+    z-index: 10;
+}
+
+.sketch-paper.prev {
+    opacity: 0;
+    transform: translateX(-50px) scale(0.9) rotate(-5deg);
+}
+
+.sketch-paper.next {
+    opacity: 0;
+    transform: translateX(50px) scale(0.9) rotate(5deg);
+}
+
+.gallery-controls {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+    z-index: 20;
+}
+
+.gallery-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.gallery-btn:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+/* =========================================
+   FINAL SCREEN
+========================================= */
+.final-screen {
+    background: #000;
+    z-index: 5000;
+}
+
+.final-content {
+    text-align: center;
+    opacity: 0;
+    animation: fadeIn 3s forwards;
+    animation-delay: 1s;
+}
+
+.final-title {
+    font-family: 'Outfit', sans-serif;
+    color: #fff;
+    font-weight: 300;
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+.final-subtitle {
+    font-family: 'Quicksand', sans-serif;
+    color: #ccc;
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    margin-bottom: 40px;
+}
+
+.final-signature {
+    font-family: 'Outfit', sans-serif;
+    color: #888;
+    font-size: 1rem;
+    font-style: italic;
+}
+
+/* Reduced Motion Fallback */
+@media (prefers-reduced-motion: reduce) {
+    .book-container {
+        transition: opacity 1s ease;
+        transform: none !important;
+    }
+    .book-front {
+        transition: opacity 1s ease;
+        transform: none !important;
+    }
+    .book-container.open .book-front {
+        opacity: 0;
+    }
+}

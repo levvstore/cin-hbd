@@ -13,7 +13,7 @@
 
     <!-- Canvas Confetti Library -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    
+
     <!-- Data Gambar Komik (Tanpa Server / Local Mode) -->
     <script src="komik/comic_data.js"></script>
 </head>
@@ -61,9 +61,11 @@
 
     <!-- Main Game UI -->
     <div class="game-container cinematic-blur" id="gameContainer">
-        
+
         <!-- Tombol Skip ke Komik (Hanya muncul jika sudah pernah buka komik) -->
-        <button id="debugTestComicBtn" style="display:none; position:absolute; top:20px; right:20px; z-index:9999; padding:8px 15px; background:rgba(255, 182, 193, 0.9); color:#333; font-weight:bold; border-radius:20px; border:none; font-family:'Quicksand', sans-serif; font-size:12px; cursor:pointer; backdrop-filter:blur(5px); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">Skip ke Komik</button>
+        <button id="debugTestComicBtn"
+            style="display:none; position:absolute; top:20px; right:20px; z-index:9999; padding:8px 15px; background:rgba(255, 182, 193, 0.9); color:#333; font-weight:bold; border-radius:20px; border:none; font-family:'Quicksand', sans-serif; font-size:12px; cursor:pointer; backdrop-filter:blur(5px); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">Skip
+            ke Komik</button>
 
         <!-- Character Sprite -->
         <div class="character-container">
@@ -116,6 +118,69 @@
 
         <!-- Custom Notification (Toast) -->
         <div id="toastNotification" class="toast-notification">Pesan ada di sini</div>
+    </div>
+
+    <!-- Book Intro Screen -->
+    <div id="bookIntroScreen" class="overlay-screen hidden">
+        <h1 class="book-intro-text">masih ada satu lagi.</h1>
+    </div>
+
+    <!-- Book Scene (3D CSS) -->
+    <div id="bookScene" class="book-scene hidden">
+        <div class="desk-environment" id="deskEnv"></div>
+        <div class="instruction-text" id="bookInstruction">ketuk bukunya.</div>
+
+        <div class="book-camera" id="bookCamera">
+            <div class="book-position" id="bookPosition">
+                <div class="book" id="physicalBook">
+                    <div class="back-cover">
+                        <img src="komik/BACK_COVER_SEBELUM_AKU_MELIHATMU.webp" alt="Back Cover" />
+                    </div>
+                    <div class="page-block"></div>
+                    <div class="interior-page" id="interiorPage">
+                        <img src="komik/TITLE_PAGE_SEBELUM_AKU_MELIHATMU.webp" alt="Title Page" />
+                    </div>
+                    <div class="front-cover" id="bookFrontCover">
+                        <div class="front-cover-inner"></div>
+                        <div class="front-cover-outer">
+                            <img src="komik/COVER_SEBELUM_AKU_MELIHATMU_VOLUME_1.webp" alt="Front Cover" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Portal Transition Layer -->
+    <div id="pagePortal" class="page-portal hidden">
+        <div class="page-portal-content">
+            <img src="komik/TITLE_PAGE_SEBELUM_AKU_MELIHATMU.webp" alt="Portal Title Page" />
+        </div>
+    </div>
+
+    <!-- Process Intro Screen -->
+    <div id="processIntroScreen" class="overlay-screen hidden">
+        <h1 class="book-intro-text">btw, ini nggak muncul begitu aja.</h1>
+    </div>
+
+    <!-- Process Gallery -->
+    <div id="processGallery" class="process-gallery hidden">
+        <div class="gallery-container" id="galleryContainer">
+            <!-- Sketch images injected via JS -->
+        </div>
+        <div class="gallery-controls">
+            <button id="galleryPrev" class="gallery-btn">←</button>
+            <button id="galleryNext" class="gallery-btn">→</button>
+        </div>
+    </div>
+
+    <!-- Final Screen -->
+    <div id="finalScreen" class="overlay-screen final-screen hidden">
+        <div class="final-content">
+            <h1 class="final-title">selamat ulang tahun, CINCIN.</h1>
+            <p class="final-subtitle">makasi uda sampai sejauh ini.</p>
+            <p class="final-signature">— Lev</p>
+        </div>
     </div>
 
     <script src="script.js"></script>

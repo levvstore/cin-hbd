@@ -1,5 +1,12 @@
 const comicChapters = [
   {
+    "title": "Title Page",
+    "folder": "",
+    "images": [
+      "TITLE_PAGE_SEBELUM_AKU_MELIHATMU.webp"
+    ]
+  },
+  {
     "title": "Bab 1",
     "folder": "bab 1",
     "images": [
@@ -81,6 +88,136 @@ const comicChapters = [
       "BAB2_IMG70_P201-P204.webp",
       "BAB2_IMG71_P205-P207.webp",
       "BAB2_IMG72_P208-P210.webp"
+    ]
+  },
+  {
+    "title": "Bab 3",
+    "folder": "bab 3",
+    "images": [
+      "BAB3_IMG01_P211-P214.webp",
+      "BAB3_IMG02_P215-P216.webp",
+      "BAB3_IMG03_P217-P219.webp",
+      "BAB3_IMG04_P220.webp",
+      "BAB3_IMG05_P221-P224.webp",
+      "BAB3_IMG06_P225-P228.webp",
+      "BAB3_IMG07_P229-P232.webp",
+      "BAB3_IMG08_P233-P236.webp",
+      "BAB3_IMG09_P237-P240.webp",
+      "BAB3_IMG10_P241-P244.webp",
+      "BAB3_IMG11_P245-P248.webp",
+      "BAB3_IMG12_P249-P252.webp",
+      "BAB3_IMG13 P253-P256.webp",
+      "BAB3_IMG14_P257-P260.webp",
+      "BAB3_IMG15_P261-P264.webp",
+      "BAB3_IMG16_P265-P268.webp",
+      "BAB3_IMG17_P269-P272.webp",
+      "BAB3_IMG18_P273-P276.webp",
+      "BAB3_IMG19_P277-P280.webp",
+      "BAB3_IMG20_P281-P284.webp",
+      "BAB3_IMG21_P285-P288.webp",
+      "BAB3_IMG22_P289-P292.webp",
+      "BAB3_IMG23_P293-P296.webp",
+      "BAB3_IMG24_P297-P300.webp",
+      "BAB3_IMG25_P301-P304.webp",
+      "BAB3_IMG26_P305-P308.webp",
+      "BAB3_IMG27_P309-P312.webp",
+      "BAB3_IMG28_P313-P316.webp",
+      "BAB3_IMG29_P317-P320.webp"
+    ]
+  },
+  {
+    "title": "Bab 4",
+    "folder": "bab 4",
+    "images": [
+      "BAB4_IMG01_P321-P324.webp",
+      "BAB4_IMG02_P325-P328.webp",
+      "BAB4_IMG03_P329-P332.webp",
+      "BAB4_IMG04_P333-P336.webp",
+      "BAB4_IMG05_P337-P340.webp",
+      "BAB4_IMG06_P341-P344.webp",
+      "BAB4_IMG07_P345-P348.webp",
+      "BAB4_IMG08_P349-P352.webp",
+      "BAB4_IMG09_P353-P356.webp",
+      "BAB4_IMG10_P357-P360.webp",
+      "BAB4_IMG11_P361-P364.webp",
+      "BAB4_IMG12_P365-P368.webp",
+      "BAB4_IMG13_P369-P372.webp",
+      "BAB4_IMG14_P373-P376.webp",
+      "BAB4_IMG15_P377-P380.webp",
+      "BAB4_IMG16_P381-P384.webp",
+      "BAB4_IMG17_P385-P388.webp",
+      "BAB4_IMG18_P389-P392.webp",
+      "BAB4_IMG19_P393-P396.webp",
+      "BAB4_IMG20_P397-P400.webp",
+      "BAB4_IMG21_P401-P404.webp",
+      "BAB4_IMG22_P405-P408.webp",
+      "BAB4_IMG23_P409-P412.webp",
+      "BAB4_IMG24_P413-P416.webp",
+      "BAB4_IMG25_P417-P420.webp",
+      "BAB4_IMG26_P421-P423.webp",
+      "BAB4_IMG27_P424-P427.webp",
+      "BAB4_IMG28_P428-P431.webp",
+      "BAB4_IMG29_P432-P435.webp"
+    ]
+  },
+  {
+    "title": "Bab 5",
+    "folder": "bab 5",
+    "images": [
+      "BAB5_IMG01_P436-P439.webp",
+      "BAB5_IMG02_P440-P443.webp",
+      "BAB5_IMG03_P444-P447.webp",
+      "BAB5_IMG04_P448-P451.webp",
+      "BAB5_IMG05_P454-P455.webp",
+      "BAB5_IMG06_P456-P459.webp",
+      "BAB5_IMG07_P460-P463.webp",
+      "BAB5_IMG08_P464-P467.webp",
+      "BAB5_IMG09_P468-P471.webp",
+      "BAB5_IMG10_P471-P472.webp",
+      "BAB5_IMG11_P473-P476.webp",
+      "BAB5_IMG12_P477-P480.webp",
+      "BAB5_IMG13_P481-P484.webp",
+      "BAB5_IMG14_P485-P488.webp",
+      "BAB5_IMG15_P489-P492.webp",
+      "BAB5_IMG16_P493-P496.webp",
+      "BAB5_IMG18_P066-P069.webp",
+      "BAB5_IMG19_P505-P509.webp",
+      "BAB5_IMG20_P510-P514.webp",
+      "BAB5_IMG21_P515–P518.webp",
+      "BAB5_IMG22_P519-P522.webp",
+      "BAB5_IMG23 P523–P526.webp",
+      "BAB5_IMG24 P527–P530.webp",
+      "BAB5_IMG25_P531-P534.webp",
+      "BAB5_IMG26_P535-P538.webp",
+      "BAB5_IMG27_P539-P542.webp",
+      "BAB5_IMG28_P543-P545.webp"
+    ]
+  },
+  {
+    "title": "Bonus Final",
+    "folder": "BONUS FINAL AFTER BAB 5",
+    "images": [
+      "BONUS_01_AFTER_STORY.webp",
+      "BONUS_02_AFTER_STORY.webp",
+      "BONUS_03_AFTER_STORY.webp",
+      "BONUS_04_AFTER_STORY.webp",
+      "BONUS_05_HOME_CODING_NIGHT.webp",
+      "BONUS_06_PHOTO_BOOTH.webp",
+      "BONUS_FINAL_US.webp.webp"
+    ]
+  },
+  {
+    "title": "Personal Note",
+    "folder": "",
+    "images": [
+      "PERSONAL_NOTE_UNTUK_CINCIN.webp"
+    ]
+  },
+  {
+    "title": "Back Cover",
+    "folder": "",
+    "images": [
+      "BACK_COVER_SEBELUM_AKU_MELIHATMU.webp"
     ]
   }
 ];
