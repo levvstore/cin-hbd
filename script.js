@@ -1089,7 +1089,16 @@ const sketchImages = [
 ];
 let currentSketchIndex = 0;
 
+let bouquetPreloaded = false;
+function preloadBouquet() {
+    if (bouquetPreloaded) return;
+    bouquetPreloaded = true;
+    const video = document.getElementById('bouquetVideo');
+    if (video) video.load();
+}
+
 function showProcessIntro() {
+    preloadBouquet();
     const processIntroScreen = document.getElementById('processIntroScreen');
     processIntroScreen.classList.remove('hidden');
     processIntroScreen.style.opacity = 1;
@@ -1165,9 +1174,21 @@ function handleSwipe() {
 function showFinalScreen() {
     const gallery = document.getElementById('processGallery');
     gallery.classList.add('hidden');
-    
+    preloadBouquet();
+
     setTimeout(() => {
         const finalScreen = document.getElementById('finalScreen');
+        const bouquetVideo = document.getElementById('bouquetVideo');
         finalScreen.classList.remove('hidden');
+
+        // Teks akhir tampil dulu, lalu buket masuk perlahan menggantikannya.
+        setTimeout(() => {
+            if (bouquetVideo) {
+                bouquetVideo.currentTime = 0;
+                const playPromise = bouquetVideo.play();
+                if (playPromise) playPromise.catch(() => {});
+            }
+            finalScreen.classList.add('bouquet-visible');
+        }, 5200);
     }, 1000);
 }

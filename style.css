@@ -1169,11 +1169,35 @@ html, body {
     z-index: 5000;
 }
 
+.bouquet-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2.8s ease;
+}
+
+.final-screen.bouquet-visible .bouquet-video {
+    opacity: 1;
+}
+
 .final-content {
+    position: relative;
+    z-index: 1;
     text-align: center;
     opacity: 0;
     animation: fadeIn 3s forwards;
     animation-delay: 1s;
+    transition: opacity 1.8s ease;
+}
+
+.final-screen.bouquet-visible .final-content {
+    animation: none;
+    opacity: 0;
 }
 
 .final-title {
