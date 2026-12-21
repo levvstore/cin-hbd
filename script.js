@@ -7,7 +7,7 @@ const sfxDoor = new Audio('https://actions.google.com/sounds/v1/doors/wood_door_
 const sfxConfetti = new Audio('https://actions.google.com/sounds/v1/cartoon/clown_horn.ogg');
 sfxConfetti.volume = 0.25;
 
-// Musik latar segmen perayaan: mulai saat confetti meledak, berhenti sebelum masuk komik.
+// Musik perayaan: mulai saat confetti meledak, jeda selama komik, lanjut lagi di buket akhir.
 const bgMusic = new Audio('aset/semua-aku-dirayakan-instrumental-v1.mp3');
 bgMusic.loop = true;
 bgMusic.preload = 'none';
@@ -49,10 +49,18 @@ function startBgMusic() {
 function stopBgMusic() {
     if (!bgMusicStarted) return;
     bgMusicStarted = false;
+    // Posisi lagu disimpan, supaya di buket akhir lanjut dari bagian terakhir.
     fadeBgMusic(0, 2000, () => {
         bgMusic.pause();
-        bgMusic.currentTime = 0;
     });
+}
+
+function resumeBgMusic() {
+    if (bgMusicStarted) return;
+    bgMusicStarted = true;
+    bgMusic.volume = 0;
+    bgMusic.play().catch(e => console.log("Musik terblokir sebelum interaksi"));
+    fadeBgMusic(0.35, 3000);
 }
 
 function playClickSound() {
@@ -1228,6 +1236,7 @@ function showFinalScreen() {
     const gallery = document.getElementById('processGallery');
     gallery.classList.add('hidden');
     preloadBouquet();
+    preloadBgMusic();
 
     setTimeout(() => {
         const finalScreen = document.getElementById('finalScreen');
@@ -1238,6 +1247,7 @@ function showFinalScreen() {
         // Intro pembentukan hanya sekali; sesudah itu loop bagian buket muter saja.
         setTimeout(() => {
             const revealBouquet = () => {
+                resumeBgMusic();
                 if (bouquetVideo) {
                     bouquetVideo.currentTime = 1.4;
                     const playPromise = bouquetVideo.play();
