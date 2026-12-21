@@ -1181,14 +1181,36 @@ function showFinalScreen() {
         const bouquetVideo = document.getElementById('bouquetVideo');
         finalScreen.classList.remove('hidden');
 
-        // Teks akhir tampil dulu, lalu buket masuk perlahan menggantikannya.
+        // Teks akhir ditahan sampai terbaca jelas, lalu buket masuk perlahan.
+        // Intro pembentukan hanya sekali; sesudah itu loop bagian buket muter saja.
         setTimeout(() => {
-            if (bouquetVideo) {
-                bouquetVideo.currentTime = 0;
-                const playPromise = bouquetVideo.play();
-                if (playPromise) playPromise.catch(() => {});
+            const revealBouquet = () => {
+                if (bouquetVideo) {
+                    bouquetVideo.currentTime = 1.4;
+                    const playPromise = bouquetVideo.play();
+                    if (playPromise) playPromise.catch(() => {});
+                    const keepLooping = () => {
+                        if (bouquetVideo.currentTime >= 14.95) {
+                            bouquetVideo.currentTime -= 11;
+                        }
+                        requestAnimationFrame(keepLooping);
+                    };
+                    requestAnimationFrame(keepLooping);
+                }
+                finalScreen.classList.add('bouquet-visible');
+            };
+            if (bouquetVideo && bouquetVideo.readyState < 3) {
+                let revealed = false;
+                const revealOnce = () => {
+                    if (revealed) return;
+                    revealed = true;
+                    revealBouquet();
+                };
+                bouquetVideo.addEventListener('canplay', revealOnce, { once: true });
+                setTimeout(revealOnce, 8000);
+            } else {
+                revealBouquet();
             }
-            finalScreen.classList.add('bouquet-visible');
-        }, 5200);
+        }, 7000);
     }, 1000);
 }
