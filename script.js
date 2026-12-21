@@ -5,6 +5,55 @@
 const sfxClick = new Audio('https://raw.githubusercontent.com/photonstorm/phaser3-examples/master/public/assets/audio/SoundEffects/key.wav');
 const sfxDoor = new Audio('https://actions.google.com/sounds/v1/doors/wood_door_open.ogg');
 const sfxConfetti = new Audio('https://actions.google.com/sounds/v1/cartoon/clown_horn.ogg');
+sfxConfetti.volume = 0.25;
+
+// Musik latar segmen perayaan: mulai saat confetti meledak, berhenti sebelum masuk komik.
+const bgMusic = new Audio('aset/semua-aku-dirayakan-instrumental-v1.mp3');
+bgMusic.loop = true;
+bgMusic.preload = 'none';
+bgMusic.volume = 0;
+let bgMusicStarted = false;
+let bgMusicFadeTimer = null;
+
+function fadeBgMusic(targetVolume, durationMs, onDone) {
+    clearInterval(bgMusicFadeTimer);
+    const startVolume = bgMusic.volume;
+    const startTime = performance.now();
+    bgMusicFadeTimer = setInterval(() => {
+        const progress = Math.min((performance.now() - startTime) / durationMs, 1);
+        bgMusic.volume = startVolume + (targetVolume - startVolume) * progress;
+        if (progress >= 1) {
+            clearInterval(bgMusicFadeTimer);
+            bgMusicFadeTimer = null;
+            if (onDone) onDone();
+        }
+    }, 50);
+}
+
+function preloadBgMusic() {
+    if (bgMusic.preload !== 'auto') {
+        bgMusic.preload = 'auto';
+        bgMusic.load();
+    }
+}
+
+function startBgMusic() {
+    if (bgMusicStarted) return;
+    bgMusicStarted = true;
+    bgMusic.currentTime = 0;
+    bgMusic.volume = 0;
+    bgMusic.play().catch(e => console.log("Musik terblokir sebelum interaksi"));
+    fadeBgMusic(0.35, 3000);
+}
+
+function stopBgMusic() {
+    if (!bgMusicStarted) return;
+    bgMusicStarted = false;
+    fadeBgMusic(0, 2000, () => {
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+    });
+}
 
 function playClickSound() {
     sfxClick.currentTime = 0;
@@ -426,6 +475,7 @@ function showNode(nodeId) {
         gameContainer.classList.add('shake-animation');
     } else if (node.effect === "confetti") {
         playConfettiSound();
+        startBgMusic();
         
         // Memicu confetti dari bawah menggunakan canvas-confetti
         if (typeof confetti === 'function') {
@@ -501,6 +551,7 @@ function handleNext() {
 }
 
 function transitionToPDF() {
+    stopBgMusic();
     // 1. Sembunyikan tombol lanjut agar tidak diklik lagi
     nextBtn.style.opacity = '0';
     nextBtn.style.pointerEvents = 'none';
@@ -754,6 +805,7 @@ document.getElementById('btnNextChapter').addEventListener('click', () => {
 
 // Tombol Debug untuk Test Komik Langsung (Skip ke Komik)
 document.getElementById('debugTestComicBtn').addEventListener('click', () => {
+    stopBgMusic();
     // Hide game UI completely
     const gameContainer = document.getElementById('gameContainer');
     const bgContainer = document.querySelector('.background-container');
@@ -995,8 +1047,9 @@ function startGameCinematic() {
     const gameContainer = document.getElementById('gameContainer');
     const bgContainer = document.querySelector('.background-container');
     
-    // Mainkan suara pintu digeser
+    // Mainkan suara pintu digeser dan preload musik perayaan diam-diam
     playDoorSound();
+    preloadBgMusic();
     
     // Memicu animasi pintu terbuka
     startScreen.classList.add('open');
